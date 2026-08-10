@@ -1,12 +1,6 @@
 import { afterAll, describe, expect, test, mock, beforeEach } from "bun:test";
 
 const sendMock = mock(() => Promise.resolve({ data: { id: "msg_1" }, error: null }));
-const fetchMock = mock(() => Promise.resolve(new Response(JSON.stringify({
-  success: true,
-  score: 0.9,
-  action: "contact",
-  hostname: "localhost",
-}), { status: 200, headers: { "Content-Type": "application/json" } })));
 
 mock.module("resend", () => ({
   Resend: class MockResend {
@@ -15,25 +9,14 @@ mock.module("resend", () => ({
 }));
 
 const originalEnv = { ...process.env };
-const originalFetch = globalThis.fetch;
 
 beforeEach(() => {
   sendMock.mockClear();
-  fetchMock.mockClear();
-  fetchMock.mockImplementation(() => Promise.resolve(new Response(JSON.stringify({
-    success: true,
-    score: 0.9,
-    action: "contact",
-    hostname: "localhost",
-  }), { status: 200, headers: { "Content-Type": "application/json" } })));
-  globalThis.fetch = fetchMock as typeof fetch;
   process.env = { ...originalEnv };
   process.env.RESEND_API_KEY = "re_test_key";
-  process.env.RECAPTCHA_SECRET_KEY = "recaptcha_test_secret";
 });
 
 afterAll(() => {
-  globalThis.fetch = originalFetch;
   process.env = originalEnv;
 });
 
@@ -50,7 +33,6 @@ const validPayload = {
   email: "jane@example.com",
   inquiryType: "Speaking",
   message: "I would like to invite Tamara to speak at our event.",
-  recaptchaToken: "recaptcha_test_token",
 };
 
 async function callPost(body: Record<string, unknown>) {
@@ -114,7 +96,6 @@ describe("contact API validation", () => {
 
     expect(res.status).toBe(200);
     expect(data.success).toBe(true);
-    expect(fetchMock).not.toHaveBeenCalled();
     expect(sendMock).not.toHaveBeenCalled();
   });
 
@@ -135,84 +116,6 @@ describe("contact API validation", () => {
   });
 });
 
-describe("contact API reCAPTCHA validation", () => {
-  test("rejects a missing token", async () => {
-    const res = await callPost({ ...validPayload, recaptchaToken: "" });
-
-    expect(res.status).toBe(400);
-    expect(sendMock).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  test("does not accuse or reject a visitor based on the risk score", async () => {
-    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({
-      success: true,
-      score: 0,
-      action: "contact",
-      hostname: "localhost",
-    }))));
-
-    const res = await callPost(validPayload);
-    const data = await res.json();
-
-    expect(res.status).toBe(200);
-    expect(data.success).toBe(true);
-    expect(sendMock).toHaveBeenCalledTimes(1);
-  });
-
-  test("rejects a token for another action", async () => {
-    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({
-      success: true,
-      score: 0.9,
-      action: "login",
-      hostname: "localhost",
-    }))));
-
-    const res = await callPost(validPayload);
-
-    expect(res.status).toBe(400);
-    expect(sendMock).not.toHaveBeenCalled();
-  });
-
-  test("rejects a token issued for another hostname", async () => {
-    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({
-      success: true,
-      score: 0.9,
-      action: "contact",
-      hostname: "attacker.example",
-    }))));
-
-    const res = await callPost(validPayload);
-
-    expect(res.status).toBe(400);
-    expect(sendMock).not.toHaveBeenCalled();
-  });
-
-  test("fails closed when the secret key is missing", async () => {
-    delete process.env.RECAPTCHA_SECRET_KEY;
-
-    const res = await callPost(validPayload);
-
-    expect(res.status).toBe(503);
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(sendMock).not.toHaveBeenCalled();
-  });
-
-  test("uses neutral language when Google cannot verify the token", async () => {
-    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({
-      success: false,
-    }))));
-
-    const res = await callPost(validPayload);
-    const data = await res.json();
-
-    expect(res.status).toBe(400);
-    expect(data.error).toContain("could not verify");
-    expect(data.error.toLowerCase()).not.toContain("spam");
-    expect(sendMock).not.toHaveBeenCalled();
-  });
-});
-
 describe("contact API success", () => {
   test("sends email to info@tamaragonsalves.com", async () => {
     const res = await callPost(validPayload);
@@ -221,7 +124,6 @@ describe("contact API success", () => {
     expect(res.status).toBe(200);
     expect(data.success).toBe(true);
     expect(sendMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
 
     const call = sendMock.mock.calls[0][0];
     expect(call.to).toBe("info@tamaragonsalves.com");

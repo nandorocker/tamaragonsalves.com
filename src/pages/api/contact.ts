@@ -35,7 +35,6 @@ type InquiryType = (typeof INQUIRY_TYPES)[number];
 
 const MESSAGES = {
   pt: {
-    verification: 'Não foi possível verificar o envio. Recarregue a página e tente novamente.',
     required: 'Todos os campos obrigatórios devem ser preenchidos.',
     email: 'Insira um endereço de email válido.',
     inquiry: 'Selecione um tipo de consulta válido.',
@@ -44,7 +43,6 @@ const MESSAGES = {
     generic: 'Algo deu errado. Tente novamente.',
   },
   en: {
-    verification: 'We could not verify this submission. Please reload the page and try again.',
     required: 'All required fields must be filled.',
     email: 'Please enter a valid email address.',
     inquiry: 'Please select a valid inquiry type.',
@@ -53,13 +51,6 @@ const MESSAGES = {
     generic: 'Something went wrong. Please try again.',
   },
 } as const;
-
-type RecaptchaResponse = {
-  success?: boolean;
-  score?: number;
-  action?: string;
-  hostname?: string;
-};
 
 function isValidInquiryType(value: string): value is InquiryType {
   return (INQUIRY_TYPES as readonly string[]).includes(value);
@@ -80,7 +71,6 @@ export const POST: APIRoute = async ({ request }) => {
     const inquiryType = normalizeString(body.inquiryType);
     const message = normalizeString(body.message);
     const honeypot = normalizeString(body.company);
-    const recaptchaToken = normalizeString(body.recaptchaToken);
     const lang = normalizeString(body.lang) === 'pt' ? 'pt' : 'en';
     msg = MESSAGES[lang];
 
@@ -105,36 +95,6 @@ export const POST: APIRoute = async ({ request }) => {
       !maxLength(message, 5000)
     ) {
       return json({ error: msg.length }, 400);
-    }
-
-    if (!recaptchaToken) {
-      return json({ error: msg.verification }, 400);
-    }
-
-    const recaptchaSecretKey =
-      (import.meta as any).env?.RECAPTCHA_SECRET_KEY || process.env?.RECAPTCHA_SECRET_KEY;
-
-    if (!recaptchaSecretKey) {
-      console.error("reCAPTCHA is not configured correctly");
-      return json({ error: msg.config }, 503);
-    }
-
-    const verificationResponse = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ secret: recaptchaSecretKey, response: recaptchaToken }),
-      signal: AbortSignal.timeout(5000),
-    });
-    const verification = await verificationResponse.json() as RecaptchaResponse;
-    const expectedHostname = new URL(request.url).hostname;
-
-    if (
-      !verificationResponse.ok ||
-      verification.success !== true ||
-      verification.action !== "contact" ||
-      verification.hostname?.toLowerCase() !== expectedHostname.toLowerCase()
-    ) {
-      return json({ error: msg.verification }, 400);
     }
 
     const resendApiKey =
