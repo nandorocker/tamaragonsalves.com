@@ -33,6 +33,34 @@ const INQUIRY_TYPES = [
 
 type InquiryType = (typeof INQUIRY_TYPES)[number];
 
+const MESSAGES = {
+  pt: {
+    spam: 'Spam detectado.',
+    required: 'Todos os campos obrigatórios devem ser preenchidos.',
+    email: 'Insira um endereço de email válido.',
+    inquiry: 'Selecione um tipo de consulta válido.',
+    length: 'Um ou mais campos excedem o tamanho permitido.',
+    config: 'O serviço de contato não está configurado.',
+    generic: 'Algo deu errado. Tente novamente.',
+  },
+  en: {
+    spam: 'Spam detected.',
+    required: 'All required fields must be filled.',
+    email: 'Please enter a valid email address.',
+    inquiry: 'Please select a valid inquiry type.',
+    length: 'One or more fields exceed the allowed length.',
+    config: 'Contact service is not configured.',
+    generic: 'Something went wrong. Please try again.',
+  },
+} as const;
+
+type RecaptchaResponse = {
+  success?: boolean;
+  score?: number;
+  action?: string;
+  hostname?: string;
+};
+
 function isValidInquiryType(value: string): value is InquiryType {
   return (INQUIRY_TYPES as readonly string[]).includes(value);
 }
@@ -42,6 +70,8 @@ function maxLength(value: string, limit: number): boolean {
 }
 
 export const POST: APIRoute = async ({ request }) => {
+  let msg: (typeof MESSAGES)[keyof typeof MESSAGES] = MESSAGES.en;
+
   try {
     const body = await request.json();
 
@@ -50,32 +80,11 @@ export const POST: APIRoute = async ({ request }) => {
     const inquiryType = normalizeString(body.inquiryType);
     const message = normalizeString(body.message);
     const honeypot = normalizeString(body.company);
+    const recaptchaToken = normalizeString(body.recaptchaToken);
     const lang = normalizeString(body.lang) === 'pt' ? 'pt' : 'en';
+    msg = MESSAGES[lang];
 
-    const messages = {
-      pt: {
-        spam: 'Spam detectado.',
-        required: 'Todos os campos obrigatórios devem ser preenchidos.',
-        email: 'Insira um endereço de email válido.',
-        inquiry: 'Selecione um tipo de consulta válido.',
-        length: 'Um ou mais campos excedem o tamanho permitido.',
-        config: 'O serviço de contato não está configurado.',
-        generic: 'Algo deu errado. Tente novamente.',
-      },
-      en: {
-        spam: 'Spam detected.',
-        required: 'All required fields must be filled.',
-        email: 'Please enter a valid email address.',
-        inquiry: 'Please select a valid inquiry type.',
-        length: 'One or more fields exceed the allowed length.',
-        config: 'Contact service is not configured.',
-        generic: 'Something went wrong. Please try again.',
-      },
-    };
-
-    const msg = messages[lang];
-
-    if (honeypot) return json({ error: msg.spam }, 400);
+    if (honeypot) return json({ success: true });
 
     if (!name || !email || !inquiryType || !message) {
       return json({ error: msg.required }, 400);
@@ -96,6 +105,46 @@ export const POST: APIRoute = async ({ request }) => {
       !maxLength(message, 5000)
     ) {
       return json({ error: msg.length }, 400);
+    }
+
+    if (!recaptchaToken) {
+      return json({ error: msg.spam }, 400);
+    }
+
+    const recaptchaSecretKey =
+      (import.meta as any).env?.RECAPTCHA_SECRET_KEY || process.env?.RECAPTCHA_SECRET_KEY;
+    const configuredThreshold =
+      (import.meta as any).env?.RECAPTCHA_SCORE_THRESHOLD ?? process.env?.RECAPTCHA_SCORE_THRESHOLD;
+    const scoreThreshold = configuredThreshold === undefined
+      ? 0.5
+      : typeof configuredThreshold === "string" && configuredThreshold.trim()
+        ? Number(configuredThreshold)
+        : Number.NaN;
+
+    if (!recaptchaSecretKey || !Number.isFinite(scoreThreshold) || scoreThreshold < 0 || scoreThreshold > 1) {
+      console.error("reCAPTCHA is not configured correctly");
+      return json({ error: msg.config }, 503);
+    }
+
+    const verificationResponse = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret: recaptchaSecretKey, response: recaptchaToken }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const verification = await verificationResponse.json() as RecaptchaResponse;
+    const expectedHostname = new URL(request.url).hostname;
+
+    if (
+      !verificationResponse.ok ||
+      verification.success !== true ||
+      verification.action !== "contact" ||
+      typeof verification.score !== "number" ||
+      !Number.isFinite(verification.score) ||
+      verification.score < scoreThreshold ||
+      verification.hostname?.toLowerCase() !== expectedHostname.toLowerCase()
+    ) {
+      return json({ error: msg.spam }, 400);
     }
 
     const resendApiKey =

@@ -9,6 +9,7 @@ export interface Props {
 
 const { lang, compact = false } = Astro.props;
 const t = useTranslations(lang);
+const recaptchaSiteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY || '';
 
 const inquiryOptions = [
   { value: 'Speaking', label: t('contactFormInquirySpeaking') },
@@ -26,7 +27,7 @@ const inputClass = compact
 const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
 ---
 
-<div id="contact-form-container" data-lang={lang} data-error-required={t('contactFormErrorRequired')} data-error-email={t('contactFormErrorEmail')} data-submitting-text={t('contactFormSubmitting')} data-error-generic={t('contactFormErrorGeneric')}>
+<div id="contact-form-container" data-lang={lang} data-recaptcha-site-key={recaptchaSiteKey} data-error-required={t('contactFormErrorRequired')} data-error-email={t('contactFormErrorEmail')} data-submitting-text={t('contactFormSubmitting')} data-error-generic={t('contactFormErrorGeneric')}>
   <form id="contact-form" class:list={[compact ? 'space-y-4' : 'space-y-5']} novalidate>
     <div class:list={[compact ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-5']}>
       <div>
@@ -65,7 +66,7 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
       </div>
     </div>
 
-    <div class="hidden" aria-hidden="true">
+    <div class="absolute left-[-10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
       <label for="contact-company">Company</label>
       <input id="contact-company" name="company" type="text" tabindex="-1" autocomplete="off" />
     </div>
@@ -82,6 +83,12 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
       {' '}<a href={`/${lang}/privacy`} class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormPrivacyLink')}</a>{' '}
       {t('contactFormConsentMiddle')}
       {' '}<a href={`/${lang}/terms`} class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormTermsLink')}</a>.
+      <br />
+      {t('contactFormRecaptchaPrefix')}
+      {' '}<a href="https://policies.google.com/privacy" rel="external" class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormRecaptchaPrivacy')}</a>{' '}
+      {t('contactFormRecaptchaMiddle')}
+      {' '}<a href="https://policies.google.com/terms" rel="external" class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormRecaptchaTerms')}</a>{' '}
+      {t('contactFormRecaptchaSuffix')}
     </p>
 
     <p id="contact-form-error" class="hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
@@ -101,6 +108,47 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
 </div>
 
 <script>
+  type RecaptchaApi = {
+    ready: (callback: () => void) => void;
+    execute: (siteKey: string, options: { action: string }) => Promise<string>;
+  };
+
+  let recaptchaLoadPromise: Promise<RecaptchaApi> | null = null;
+
+  function loadRecaptcha(siteKey: string): Promise<RecaptchaApi> {
+    const current = (window as typeof window & { grecaptcha?: RecaptchaApi }).grecaptcha;
+    if (current) return Promise.resolve(current);
+    if (recaptchaLoadPromise) return recaptchaLoadPromise;
+
+    recaptchaLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        const api = (window as typeof window & { grecaptcha?: RecaptchaApi }).grecaptcha;
+        if (api) resolve(api);
+        else reject(new Error('reCAPTCHA did not initialize'));
+      };
+      script.onerror = () => {
+        recaptchaLoadPromise = null;
+        reject(new Error('reCAPTCHA failed to load'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return recaptchaLoadPromise;
+  }
+
+  async function getRecaptchaToken(siteKey: string): Promise<string> {
+    const recaptcha = await loadRecaptcha(siteKey);
+    return new Promise((resolve, reject) => {
+      recaptcha.ready(() => {
+        recaptcha.execute(siteKey, { action: 'contact' }).then(resolve, reject);
+      });
+    });
+  }
+
   function initContactForm() {
     const container = document.getElementById('contact-form-container');
     if (!container) return;
@@ -280,13 +328,15 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
       const formData = new FormData(form);
       const payload: Record<string, string> = {};
       formData.forEach((value, key) => {
-        if (key !== 'company') {
-          payload[key] = typeof value === 'string' ? value.trim() : '';
-        }
+        payload[key] = typeof value === 'string' ? value.trim() : '';
       });
       payload.lang = container.dataset.lang || 'en';
 
       try {
+        const siteKey = container.dataset.recaptchaSiteKey;
+        if (!siteKey) throw new Error('reCAPTCHA site key is not configured');
+        payload.recaptchaToken = await getRecaptchaToken(siteKey);
+
         const res = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
