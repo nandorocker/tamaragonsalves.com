@@ -35,7 +35,7 @@ type InquiryType = (typeof INQUIRY_TYPES)[number];
 
 const MESSAGES = {
   pt: {
-    spam: 'Spam detectado.',
+    verification: 'Não foi possível verificar o envio. Recarregue a página e tente novamente.',
     required: 'Todos os campos obrigatórios devem ser preenchidos.',
     email: 'Insira um endereço de email válido.',
     inquiry: 'Selecione um tipo de consulta válido.',
@@ -44,7 +44,7 @@ const MESSAGES = {
     generic: 'Algo deu errado. Tente novamente.',
   },
   en: {
-    spam: 'Spam detected.',
+    verification: 'We could not verify this submission. Please reload the page and try again.',
     required: 'All required fields must be filled.',
     email: 'Please enter a valid email address.',
     inquiry: 'Please select a valid inquiry type.',
@@ -108,20 +108,13 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (!recaptchaToken) {
-      return json({ error: msg.spam }, 400);
+      return json({ error: msg.verification }, 400);
     }
 
     const recaptchaSecretKey =
       (import.meta as any).env?.RECAPTCHA_SECRET_KEY || process.env?.RECAPTCHA_SECRET_KEY;
-    const configuredThreshold =
-      (import.meta as any).env?.RECAPTCHA_SCORE_THRESHOLD ?? process.env?.RECAPTCHA_SCORE_THRESHOLD;
-    const scoreThreshold = configuredThreshold === undefined
-      ? 0.5
-      : typeof configuredThreshold === "string" && configuredThreshold.trim()
-        ? Number(configuredThreshold)
-        : Number.NaN;
 
-    if (!recaptchaSecretKey || !Number.isFinite(scoreThreshold) || scoreThreshold < 0 || scoreThreshold > 1) {
+    if (!recaptchaSecretKey) {
       console.error("reCAPTCHA is not configured correctly");
       return json({ error: msg.config }, 503);
     }
@@ -139,12 +132,9 @@ export const POST: APIRoute = async ({ request }) => {
       !verificationResponse.ok ||
       verification.success !== true ||
       verification.action !== "contact" ||
-      typeof verification.score !== "number" ||
-      !Number.isFinite(verification.score) ||
-      verification.score < scoreThreshold ||
       verification.hostname?.toLowerCase() !== expectedHostname.toLowerCase()
     ) {
-      return json({ error: msg.spam }, 400);
+      return json({ error: msg.verification }, 400);
     }
 
     const resendApiKey =

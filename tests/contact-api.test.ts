@@ -30,7 +30,6 @@ beforeEach(() => {
   process.env = { ...originalEnv };
   process.env.RESEND_API_KEY = "re_test_key";
   process.env.RECAPTCHA_SECRET_KEY = "recaptcha_test_secret";
-  process.env.RECAPTCHA_SCORE_THRESHOLD = "0.5";
 });
 
 afterAll(() => {
@@ -145,18 +144,20 @@ describe("contact API reCAPTCHA validation", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  test("rejects a low score", async () => {
+  test("does not accuse or reject a visitor based on the risk score", async () => {
     fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({
       success: true,
-      score: 0.2,
+      score: 0,
       action: "contact",
       hostname: "localhost",
     }))));
 
     const res = await callPost(validPayload);
+    const data = await res.json();
 
-    expect(res.status).toBe(400);
-    expect(sendMock).not.toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect(data.success).toBe(true);
+    expect(sendMock).toHaveBeenCalledTimes(1);
   });
 
   test("rejects a token for another action", async () => {
@@ -197,13 +198,17 @@ describe("contact API reCAPTCHA validation", () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  test("fails closed when the score threshold is invalid", async () => {
-    process.env.RECAPTCHA_SCORE_THRESHOLD = "";
+  test("uses neutral language when Google cannot verify the token", async () => {
+    fetchMock.mockImplementationOnce(() => Promise.resolve(new Response(JSON.stringify({
+      success: false,
+    }))));
 
     const res = await callPost(validPayload);
+    const data = await res.json();
 
-    expect(res.status).toBe(503);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(res.status).toBe(400);
+    expect(data.error).toContain("could not verify");
+    expect(data.error.toLowerCase()).not.toContain("spam");
     expect(sendMock).not.toHaveBeenCalled();
   });
 });
