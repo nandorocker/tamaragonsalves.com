@@ -19,6 +19,9 @@ describe("contact form spam protection", () => {
     expect(source).toContain("turnstileContainer.clientWidth < 304 ? 'compact' : 'normal'");
     expect(source).toContain("turnstile.getResponse(turnstileWidgetId)");
     expect(source).toContain("payload.turnstileToken = token");
+    expect(source).toContain("if (messageRevealed) showTurnstile();");
+    expect(source).toContain("hideTurnstile()");
+    expect(source).toContain('id="contact-turnstile" class="mt-4 flex min-h-[78px] justify-center"');
     expect(source.match(/turnstile\.reset\(turnstileWidgetId\)/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });

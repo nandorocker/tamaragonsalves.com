@@ -33,4 +33,4 @@ Open `http://localhost:4321/en/contact`, complete the widget, and submit the for
 
 ## Server-side contract
 
-The API at `src/pages/api/contact.ts` calls `https://challenges.cloudflare.com/turnstile/v0/siteverify` and requires `success === true` and `action === "contact_form"`. The widget is rendered with `action: 'contact_form'`, so tokens carry that action. When `TURNSTILE_HOSTNAMES` is set, the returned `hostname` must be in the allowlist. Tokens are single-use; the form resets its widget after a failed attempt or a reset.
+The API at `src/pages/api/contact.ts` calls `https://challenges.cloudflare.com/turnstile/v0/siteverify` and requires `success === true` and `action === "contact_form"`. The widget is rendered with `action: 'contact_form'`, so tokens carry that action. When `TURNSTILE_HOSTNAMES` is set, the returned `hostname` must be in the allowlist. Tokens are single-use. The widget is only rendered once the form is fully validated (the send button enables only after a fresh token arrives) and is removed again when the form is reset.
