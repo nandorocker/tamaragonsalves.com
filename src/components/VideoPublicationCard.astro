@@ -44,6 +44,9 @@ const formattedDate = new Date(date).toLocaleDateString('en-US', {
 // Look up image from manifest
 const img = thumbnailUrl ? imageMap[thumbnailUrl] : null;
 if (thumbnailUrl && !img) throw new Error(`Missing image for video: ${thumbnailUrl}`);
+if (img && (img.width * 3 !== img.height * 4 || img.width < 800 || img.height < 600)) {
+  throw new Error(`Invalid thumbnail for video: ${thumbnailUrl} (${img.width}x${img.height}). Expected 4:3, at least 800x600.`);
+}
 ---
 
 <div class="video-card" data-category={category} data-language={language} data-searchtext={`${title} ${description}`}>

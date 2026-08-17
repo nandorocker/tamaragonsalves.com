@@ -593,22 +593,12 @@
   /* Thumbnail container with overlay effect */
   .video-thumbnail-container {
     @apply relative mb-4 w-full rounded-md overflow-hidden cursor-pointer shadow-lg;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
     transition: transform 0.2s ease-out, filter 0.2s ease-out;
   }
 
   .video-thumbnail-container img {
     @apply w-full h-full object-cover;
-  }
-
-  @media (min-width: 640px) {
-    .video-thumbnail-container {
-      aspect-ratio: unset;
-    }
-
-    .video-thumbnail-container img {
-      @apply h-auto object-fill;
-    }
   }
 
   .video-thumbnail-placeholder {
