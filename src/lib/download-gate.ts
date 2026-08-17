@@ -105,8 +105,8 @@ export function buildDownloadEmail(input: DownloadEmailInput): { subject: string
   const isPortuguese = input.lang === "pt";
   const subject = input.hasDownloadContext
     ? isPortuguese
-      ? "Confirme seu email para baixar seu trecho"
-      : "Confirm your email to download your excerpt"
+      ? "Confirme seu email para baixar seu documento"
+      : "Confirm your email to download your document"
     : isPortuguese
       ? "Confirme seu email"
       : "Confirm your email";
@@ -114,15 +114,15 @@ export function buildDownloadEmail(input: DownloadEmailInput): { subject: string
   const heading = isPortuguese ? "Confirme seu email" : "Confirm your email";
   const message = input.hasDownloadContext
     ? isPortuguese
-      ? `Obrigada por se cadastrar. Confirme seu email para continuar. Depois da confirmação, você será redirecionado para baixar o trecho solicitado.<br><strong>${input.articleTitle ?? ""}</strong>`
-      : `Thank you for signing up. Please confirm your email to continue. After confirming, you'll be redirected to download the excerpt you requested.<br><strong>${input.articleTitle ?? ""}</strong>`
+      ? `Obrigada por se cadastrar. Confirme seu email para continuar. Depois da confirmação, você será redirecionado para baixar o documento solicitado.<br><strong>${input.articleTitle ?? ""}</strong>`
+      : `Thank you for signing up. Please confirm your email to continue. After confirming, you'll be redirected to download the document you requested.<br><strong>${input.articleTitle ?? ""}</strong>`
     : isPortuguese
       ? "Obrigada por se cadastrar. Confirme seu email para continuar."
       : "Thank you for signing up. Please confirm your email to continue.";
   const buttonLabel = input.hasDownloadContext
     ? isPortuguese
-      ? "Confirmar email e baixar trecho"
-      : "Confirm email and download excerpt"
+      ? "Confirmar email e baixar documento"
+      : "Confirm email and download document"
     : isPortuguese
       ? "Confirmar email"
       : "Confirm email";

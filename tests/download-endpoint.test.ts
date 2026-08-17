@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { GET } from "../src/pages/api/download";
 import { buildDownloadCookie } from "../src/lib/download-gate";
+import { readFileSync } from "node:fs";
 
 const originalSecret = process.env.DOWNLOAD_COOKIE_SECRET;
 const originalNodeEnv = process.env.NODE_ENV;
@@ -30,6 +31,11 @@ function makeRequest(articleId: string, lang: string, cookie: string | null): Re
 }
 
 describe("GET /api/download", () => {
+  test("loads the cookie secret from Astro local environment variables", () => {
+    const source = readFileSync("src/pages/api/download.ts", "utf8");
+    expect(source).toContain("(import.meta as any).env?.DOWNLOAD_COOKIE_SECRET");
+  });
+
   test("redirects to the static PDF when gate cookie is valid", async () => {
     const cookie = await buildDownloadCookie("reader@example.com", process.env.DOWNLOAD_COOKIE_SECRET!);
     const response = await GET({

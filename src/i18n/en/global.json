@@ -123,7 +123,7 @@
   "aboutConclusionLinkText": "explore my CV",
   "aboutConclusionPara2": " for a more detailed look at my professional journey and the milestones that have defined my commitment to a more just and equitable world, particularly for women and children.",
 
-  "downloadExcerpt": "Download excerpt",
+  "downloadExcerpt": "Download document",
   "downloadModalHeading": "Download this publication",
   "downloadModalSubheading": "Enter your email to receive the download link.",
   "downloadModalEmailLabel": "Email",
@@ -135,9 +135,13 @@
   "downloadModalUpdatesLabel": "I want to receive updates from Tamara Amoroso Gonsalves",
   "downloadModalSubmit": "Register to download",
   "downloadModalSuccess": "Check your email to confirm your address.",
-  "downloadModalVerifiedHeading": "Thanks, you're all set!",
-  "downloadModalVerifiedBody": "Your download should start in a moment. If it doesn't, {link}.",
-  "downloadModalVerifiedLink": "click here",
+  "downloadModalVerifiedHeading": "Your email is confirmed",
+  "downloadModalFileHeading": "Download a document",
+  "downloadModalFileBody": "Your download will start automatically. If it doesn't, ",
+  "downloadModalRetryLink": "click here",
+  "downloadModalRetrySuffix": " to download.",
+  "downloadModalClose": "Close",
+  "downloadModalStartError": "The download could not start. Please try again.",
   "downloadModalError": "Something went wrong. Please try again.",
   "downloadModalDisclaimer": "All content made available on this page — including books, book chapters, articles, research reports, and opinion pieces — is protected by copyright and is provided for reading and download for personal, educational, and non-commercial research purposes only. Any citation, reproduction, or use of this material, in whole or in part, must properly credit the authorship and original source (including title, publication venue, and year). Reproduction, distribution, or commercial use without proper attribution and without the author's prior consent is not permitted.",
 
@@ -147,3 +151,4 @@
   "termsHeading": "Terms and Conditions",
   "termsContent": "<p>By downloading any publication from this site, you agree to the following:</p><p><strong>1. Permitted use:</strong> The content is provided for personal, educational, and non-commercial research purposes only.</p><p><strong>2. Attribution:</strong> Any citation, reproduction, or use of this material, in whole or in part, must properly credit the authorship and original source (title, publication venue, year).</p><p><strong>3. Prohibited use:</strong> Reproduction, distribution, or commercial use without proper attribution and without the author's prior consent is not permitted.</p><p><strong>4. Copyright:</strong> All content is protected by copyright and remains the intellectual property of Tamara Amoroso Gonsalves and/or the original publishers.</p><p><strong>5. No warranty:</strong> The content is provided \"as is\" without warranty of any kind.</p><p><strong>6. Changes:</strong> These terms may be updated at any time. Continued use constitutes acceptance.</p>"
 }
+

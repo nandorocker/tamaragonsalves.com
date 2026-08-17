@@ -141,22 +141,24 @@ export async function createDownloadToken(input: {
   return result.rows[0];
 }
 
-export async function findUsableDownloadToken(tokenHash: string): Promise<DownloadToken | null> {
+export async function consumeUsableDownloadToken(tokenHash: string): Promise<DownloadToken | null> {
   const result = await sql<DownloadToken>`
-    SELECT id, subscriber_id, article_id, redirect_path, expires_at, used_at
-    FROM download_tokens
+    UPDATE download_tokens
+    SET used_at = now()
     WHERE token_hash = ${tokenHash}
       AND used_at IS NULL
       AND expires_at > now()
-    LIMIT 1
+    RETURNING id, subscriber_id, article_id, redirect_path, expires_at, used_at
   `;
   return result.rows[0] ?? null;
 }
 
-export async function markDownloadTokenUsed(id: string): Promise<void> {
-  await sql`
-    UPDATE download_tokens
-    SET used_at = now()
-    WHERE id = ${id}
+export async function findDownloadTokenByHash(tokenHash: string): Promise<DownloadToken | null> {
+  const result = await sql<DownloadToken>`
+    SELECT id, subscriber_id, article_id, redirect_path, expires_at, used_at
+    FROM download_tokens
+    WHERE token_hash = ${tokenHash}
+    LIMIT 1
   `;
+  return result.rows[0] ?? null;
 }

@@ -123,7 +123,7 @@
   "aboutConclusionLinkText": "explorar meu CV",
   "aboutConclusionPara2": " para um olhar mais detalhado sobre minha trajetória profissional e os marcos que definiram meu compromisso com um mundo mais justo e equitativo, particularmente para mulheres e crianças.",
 
-  "downloadExcerpt": "Baixar trecho",
+  "downloadExcerpt": "Baixar documento",
   "downloadModalHeading": "Baixar esta publicação",
   "downloadModalSubheading": "Insira seu email para receber o link de download.",
   "downloadModalEmailLabel": "Email",
@@ -135,9 +135,13 @@
   "downloadModalUpdatesLabel": "Quero receber atualizações de Tamara Amoroso Gonsalves",
   "downloadModalSubmit": "Registrar para baixar",
   "downloadModalSuccess": "Verifique seu email para confirmar seu endereço.",
-  "downloadModalVerifiedHeading": "Obrigada, tudo certo!",
-  "downloadModalVerifiedBody": "Seu download deve começar em instantes. Se não começar, {link}.",
-  "downloadModalVerifiedLink": "clique aqui",
+  "downloadModalVerifiedHeading": "Seu email foi confirmado",
+  "downloadModalFileHeading": "Baixar um documento",
+  "downloadModalFileBody": "Seu download começará automaticamente. Se não começar, ",
+  "downloadModalRetryLink": "clique aqui",
+  "downloadModalRetrySuffix": " para baixar.",
+  "downloadModalClose": "Fechar",
+  "downloadModalStartError": "O download não pôde começar. Tente novamente.",
   "downloadModalError": "Algo deu errado. Tente novamente.",
   "downloadModalDisclaimer": "Todo o conteúdo disponibilizado nesta página — incluindo livros, capítulos, artigos, relatórios de pesquisa e artigos de opinião — é protegido por direitos de autor e está disponível para leitura e download exclusivamente para fins pessoais, educacionais e de pesquisa não comercial. Qualquer citação, reprodução ou uso deste material, total ou parcial, deve creditar adequadamente a autoria e a fonte original (incluindo título, veículo de publicação e ano). Reprodução, distribuição ou uso comercial sem a devida atribuição e sem autorização prévia da autora não são permitidos.",
 
@@ -147,3 +151,4 @@
   "termsHeading": "Termos e Condições",
   "termsContent": "<p>Ao baixar qualquer publicação deste site, você concorda com o seguinte:</p><p><strong>1. Uso permitido:</strong> O conteúdo é fornecido exclusivamente para fins pessoais, educacionais e de pesquisa não comercial.</p><p><strong>2. Atribuição:</strong> Qualquer citação, reprodução ou uso deste material, total ou parcial, deve creditar adequadamente a autoria e a fonte original (título, veículo de publicação, ano).</p><p><strong>3. Uso proibido:</strong> Reprodução, distribuição ou uso comercial sem a devida atribuição e sem autorização prévia da autora não são permitidos.</p><p><strong>4. Direitos autorais:</strong> Todo o conteúdo é protegido por direitos autorais e permanece propriedade intelectual de Tamara Amoroso Gonsalves e/ou dos editores originais.</p><p><strong>5. Isenção de responsabilidade:</strong> O conteúdo é fornecido \"como está\", sem qualquer tipo de garantia.</p><p><strong>6. Alterações:</strong> Estes termos podem ser atualizados a qualquer momento. O uso continuado constitui aceitação.</p>"
 }
+

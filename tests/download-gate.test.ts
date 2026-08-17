@@ -72,9 +72,9 @@ describe("download emails", () => {
       hasDownloadContext: true,
     });
 
-    expect(email.subject).toBe("Confirme seu email para baixar seu trecho");
+    expect(email.subject).toBe("Confirme seu email para baixar seu documento");
     expect(email.html).toContain("Tamara Amoroso Gonsalves");
-    expect(email.html).toContain("Confirmar email e baixar trecho");
+    expect(email.html).toContain("Confirmar email e baixar documento");
     expect(email.html).toContain("Aborto e Religião");
     expect(email.html).toContain("border: 2px solid #be185d");
     expect(email.html).not.toContain("#4a2083");
@@ -90,7 +90,7 @@ describe("download emails", () => {
 
     expect(email.subject).toBe("Confirm your email");
     expect(email.html).toContain("Confirm email");
-    expect(email.html).not.toContain("download the excerpt");
+    expect(email.html).not.toContain("download the document");
   });
 
   test("builds localized preferences updated email", () => {

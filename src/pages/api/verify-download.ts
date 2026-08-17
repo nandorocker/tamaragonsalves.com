@@ -7,9 +7,9 @@ import {
 } from "../../lib/download-gate";
 import {
   ensureDownloadSchema,
+  consumeUsableDownloadToken,
+  findDownloadTokenByHash,
   findSubscriberById,
-  findUsableDownloadToken,
-  markDownloadTokenUsed,
   markSubscriberVerified,
 } from "../../lib/download-db";
 
@@ -46,19 +46,26 @@ export const GET: APIRoute = async ({ request }) => {
     return redirect("/en/publications?download=invalid");
   }
 
-  const storedToken = await findUsableDownloadToken(tokenStorageHash(token));
-  if (!storedToken) return redirect(`/${payload.lang ?? "en"}/publications?download=expired`);
+  const tokenHash = tokenStorageHash(token);
+  const consumedToken = await consumeUsableDownloadToken(tokenHash);
+  const storedToken = consumedToken ?? await findDownloadTokenByHash(tokenHash);
+  if (!storedToken || (!consumedToken && !storedToken.used_at)) {
+    return redirect(`/${payload.lang ?? "en"}/publications?download=expired`);
+  }
 
   const subscriber = await findSubscriberById(payload.subscriberId);
   if (!subscriber) return redirect(`/${payload.lang ?? "en"}/publications?download=invalid`);
 
   await markSubscriberVerified(subscriber.id);
-  await markDownloadTokenUsed(storedToken.id);
 
   const cookie = await buildDownloadCookie(subscriber.email, cookieSecret);
-  const redirectPath = storedToken.redirect_path ?? `/${payload.lang ?? "en"}/publications`;
+  const redirectPath = new URL(
+    storedToken.redirect_path ?? `/${payload.lang ?? "en"}/publications`,
+    requestUrl,
+  );
+  if (consumedToken) redirectPath.searchParams.set("confirmed", "1");
 
   const headers = new Headers();
   headers.append("Set-Cookie", buildCookieHeader(cookie, requestUrl));
-  return redirect(redirectPath, 302, headers);
+  return redirect(`${redirectPath.pathname}${redirectPath.search}`, 302, headers);
 };

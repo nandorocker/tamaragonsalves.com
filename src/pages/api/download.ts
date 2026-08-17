@@ -27,7 +27,8 @@ export const GET: APIRoute = async ({ request }) => {
   const requestUrl = new URL(request.url);
   const articleId = requestUrl.searchParams.get("articleId");
   const lang = normalizeLang(requestUrl.searchParams.get("lang"));
-  const cookieSecret = process.env.DOWNLOAD_COOKIE_SECRET;
+  const cookieSecret =
+    (import.meta as any).env?.DOWNLOAD_COOKIE_SECRET || process.env?.DOWNLOAD_COOKIE_SECRET;
   const cookie = getCookie(request, cookieName);
 
   if (!articleId || !cookieSecret || !cookie) return redirect(`/${lang}/publications?download=gate`);
@@ -54,7 +55,7 @@ export const GET: APIRoute = async ({ request }) => {
         status: 200,
         headers: {
           "Content-Type": result.blob.contentType || "application/pdf",
-          "Content-Disposition": `attachment; filename="${article.file}"`,
+          "Content-Disposition": `attachment; filename="${article.file}"; filename*=UTF-8''${encodeURIComponent(article.file)}`,
         },
       });
     }
