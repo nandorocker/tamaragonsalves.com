@@ -23,6 +23,8 @@ const langPrefix = currentLang === 'en' ? '/en' : `/${currentLang}`;
 // Load all translations (global + home page) for dynamic content
 const allTranslations = await loadAllTranslations(currentLang, 'home');
 
+const sortedVideos = [...videosData].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
 // Load book translations specifically
 const allContentTranslations = await loadAllTranslations(currentLang, 'books');
 const bookTranslations = allContentTranslations.books || {};
@@ -156,7 +158,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 					</a>
 				</div>
 				<div class="video-grid mt-8" data-animate>
-					{videosData.slice(0, 4).map(video => (
+					{sortedVideos.slice(0, 4).map(video => (
 						<VideoPublicationCard 
 							id={video.id}
 							videoUrl={video.videoUrl}

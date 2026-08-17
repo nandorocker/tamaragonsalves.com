@@ -14,6 +14,8 @@ const langPrefix = currentLang === 'en' ? '/en' : `/${currentLang}`;
 
 const allTranslations = await loadAllTranslations(currentLang, 'home');
 const t = (key: string) => getTranslationSync(allTranslations, key);
+
+const sortedVideos = [...videosData].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 ---
 
 <BaseLayout title={t('speakingHeading')} pageTheme="white">
@@ -66,7 +68,7 @@ const t = (key: string) => getTranslationSync(allTranslations, key);
 		<!-- Flat video grid -->
 		<div class="contain-medium px-5 md:px-12" data-animate>
 			<div class="video-grid">
-				{videosData.map(video => (
+				{sortedVideos.map(video => (
 				<VideoPublicationCard
 					id={video.id}
 					videoUrl={video.videoUrl}
