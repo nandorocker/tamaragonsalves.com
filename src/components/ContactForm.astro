@@ -9,6 +9,7 @@ export interface Props {
 
 const { lang, compact = false } = Astro.props;
 const t = useTranslations(lang);
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
 const inquiryOptions = [
   { value: 'Speaking', label: t('contactFormInquirySpeaking') },
@@ -26,7 +27,7 @@ const inputClass = compact
 const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
 ---
 
-<div id="contact-form-container" data-lang={lang} data-error-required={t('contactFormErrorRequired')} data-error-email={t('contactFormErrorEmail')} data-submitting-text={t('contactFormSubmitting')} data-error-generic={t('contactFormErrorGeneric')}>
+<div id="contact-form-container" data-lang={lang} data-turnstile-site-key={turnstileSiteKey} data-error-required={t('contactFormErrorRequired')} data-error-email={t('contactFormErrorEmail')} data-error-captcha={t('contactFormErrorCaptcha')} data-submitting-text={t('contactFormSubmitting')} data-error-generic={t('contactFormErrorGeneric')}>
   <form id="contact-form" class:list={[compact ? 'space-y-4' : 'space-y-5']} novalidate>
     <div class:list={[compact ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : 'grid grid-cols-1 sm:grid-cols-2 gap-5']}>
       <div>
@@ -70,6 +71,8 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
       <input id="contact-company" name="company" type="text" tabindex="-1" autocomplete="off" />
     </div>
 
+    <div id="contact-turnstile" class="flex min-h-[78px] justify-center" aria-label={t('contactFormCaptchaLabel')}></div>
+
     <button type="submit" disabled class:list={[
       'w-full rounded-lg bg-pink-700 text-white font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-pink-900 dark:bg-pink-300 dark:text-gray-900 dark:disabled:opacity-40 dark:enabled:hover:bg-pink-100',
       compact ? 'py-2.5 text-sm' : 'py-3 text-base'
@@ -82,6 +85,12 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
       {' '}<a href={`/${lang}/privacy`} class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormPrivacyLink')}</a>{' '}
       {t('contactFormConsentMiddle')}
       {' '}<a href={`/${lang}/terms`} class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormTermsLink')}</a>.
+      <br />
+      {t('contactFormTurnstilePrefix')}
+      {' '}<a href="https://www.cloudflare.com/privacypolicy/" rel="external" class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormTurnstilePrivacy')}</a>{' '}
+      {t('contactFormTurnstileMiddle')}
+      {' '}<a href="https://www.cloudflare.com/website-terms/" rel="external" class="text-pink-700 dark:text-pink-300 hover:underline">{t('contactFormTurnstileTerms')}</a>{' '}
+      {t('contactFormTurnstileSuffix')}
     </p>
 
     <p id="contact-form-error" class="hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
@@ -101,6 +110,49 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
 </div>
 
 <script>
+  type TurnstileOptions = {
+    sitekey: string;
+    action?: string;
+    theme?: 'light' | 'dark' | 'auto';
+    size?: 'normal' | 'compact' | 'flexible';
+    callback?: () => void;
+    'expired-callback'?: () => void;
+    'error-callback'?: () => void;
+  };
+
+  type TurnstileApi = {
+    render: (container: HTMLElement, options: TurnstileOptions) => string;
+    getResponse: (widgetId: string) => string;
+    reset: (widgetId: string) => void;
+  };
+
+  let turnstileLoadPromise: Promise<TurnstileApi> | null = null;
+
+  function loadTurnstile(): Promise<TurnstileApi> {
+    const current = (window as typeof window & { turnstile?: TurnstileApi }).turnstile;
+    if (current) return Promise.resolve(current);
+    if (turnstileLoadPromise) return turnstileLoadPromise;
+
+    turnstileLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        const api = (window as typeof window & { turnstile?: TurnstileApi }).turnstile;
+        if (api) resolve(api);
+        else reject(new Error('Cloudflare Turnstile did not initialize'));
+      };
+      script.onerror = () => {
+        turnstileLoadPromise = null;
+        reject(new Error('Cloudflare Turnstile failed to load'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return turnstileLoadPromise;
+  }
+
   function initContactForm() {
     const container = document.getElementById('contact-form-container');
     if (!container) return;
@@ -116,13 +168,45 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
     const nameInput = document.getElementById('contact-name') as HTMLInputElement | null;
     const emailInput = document.getElementById('contact-email') as HTMLInputElement | null;
     const inquirySelect = document.getElementById('contact-inquiry') as HTMLSelectElement | null;
+    const turnstileContainer = document.getElementById('contact-turnstile');
 
-    if (!form || !successPanel || !resetBtn || !errorEl || !submitBtn || !messageWrapper || !nameInput || !emailInput || !inquirySelect) return;
+    if (!form || !successPanel || !resetBtn || !errorEl || !submitBtn || !messageWrapper || !nameInput || !emailInput || !inquirySelect || !turnstileContainer) return;
 
     form.reset();
 
     const originalText = submitBtn.textContent;
     let messageRevealed = false;
+    let turnstile: TurnstileApi | null = null;
+    let turnstileWidgetId: string | null = null;
+    let turnstileToken = '';
+
+    const siteKey = container.dataset.turnstileSiteKey;
+    if (siteKey) {
+      loadTurnstile().then((api) => {
+        if (!document.contains(turnstileContainer)) return;
+        turnstile = api;
+        turnstileWidgetId = api.render(turnstileContainer, {
+          sitekey: siteKey,
+          action: 'contact_form',
+          theme: 'auto',
+          size: turnstileContainer.clientWidth < 304 ? 'compact' : 'normal',
+          callback: () => {
+            if (turnstile && turnstileWidgetId) {
+              turnstileToken = turnstile.getResponse(turnstileWidgetId);
+            }
+          },
+          'expired-callback': () => {
+            turnstileToken = '';
+            if (turnstile && turnstileWidgetId) turnstile.reset(turnstileWidgetId);
+          },
+          'error-callback': () => {
+            turnstileToken = '';
+          },
+        });
+      }).catch(() => {
+        showErrors([container.dataset.errorGeneric || 'Something went wrong. Please try again.']);
+      });
+    }
 
     const errorInputClass = 'border-red-500 dark:border-red-400 ring-2 ring-red-500/20 dark:ring-red-400/20';
 
@@ -274,6 +358,18 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
 
       if (hasError) return;
 
+      const token = turnstile && turnstileWidgetId !== null
+        ? (turnstileToken || turnstile.getResponse(turnstileWidgetId))
+        : '';
+      if (!token) {
+        showErrors([
+          siteKey
+            ? container.dataset.errorCaptcha || 'Please confirm that you are not a robot and try again.'
+            : container.dataset.errorGeneric || 'Something went wrong. Please try again.',
+        ]);
+        return;
+      }
+
       submitBtn.disabled = true;
       submitBtn.textContent = container.dataset.submittingText || 'Sending…';
 
@@ -283,6 +379,7 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
         payload[key] = typeof value === 'string' ? value.trim() : '';
       });
       payload.lang = container.dataset.lang || 'en';
+      payload.turnstileToken = token;
 
       try {
         const res = await fetch('/api/contact', {
@@ -294,6 +391,8 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
         const data = await res.json();
 
         if (!res.ok) {
+          if (turnstile && turnstileWidgetId) turnstile.reset(turnstileWidgetId);
+          turnstileToken = '';
           showErrors([data.error || container.dataset.errorGeneric || 'Something went wrong. Please try again.']);
           return;
         }
@@ -301,6 +400,8 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
         form.classList.add('hidden');
         successPanel.classList.remove('hidden');
       } catch {
+        if (turnstile && turnstileWidgetId) turnstile.reset(turnstileWidgetId);
+        turnstileToken = '';
         showErrors([container.dataset.errorGeneric || 'Something went wrong. Please try again.']);
       } finally {
         submitBtn.disabled = false;
@@ -317,6 +418,8 @@ const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 m
       submitBtn.disabled = true;
       clearFieldErrors();
       showErrors([]);
+      if (turnstile && turnstileWidgetId) turnstile.reset(turnstileWidgetId);
+      turnstileToken = '';
     });
   }
 

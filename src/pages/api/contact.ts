@@ -33,8 +33,18 @@ const INQUIRY_TYPES = [
 
 type InquiryType = (typeof INQUIRY_TYPES)[number];
 
+type TurnstileResponse = {
+  success?: boolean;
+  action?: string;
+  hostname?: string;
+  'error-codes'?: string[];
+};
+
+const TURNSTILE_ACTION = "contact_form";
+
 const MESSAGES = {
   pt: {
+    captcha: 'Confirme que você não é um robô e tente novamente.',
     required: 'Todos os campos obrigatórios devem ser preenchidos.',
     email: 'Insira um endereço de email válido.',
     inquiry: 'Selecione um tipo de consulta válido.',
@@ -43,6 +53,7 @@ const MESSAGES = {
     generic: 'Algo deu errado. Tente novamente.',
   },
   en: {
+    captcha: 'Please confirm that you are not a robot and try again.',
     required: 'All required fields must be filled.',
     email: 'Please enter a valid email address.',
     inquiry: 'Please select a valid inquiry type.',
@@ -60,6 +71,10 @@ function maxLength(value: string, limit: number): boolean {
   return value.length <= limit;
 }
 
+function env(name: string): string {
+  return (import.meta as any).env?.[name] || process.env?.[name] || "";
+}
+
 export const POST: APIRoute = async ({ request }) => {
   let msg: (typeof MESSAGES)[keyof typeof MESSAGES] = MESSAGES.en;
 
@@ -71,6 +86,7 @@ export const POST: APIRoute = async ({ request }) => {
     const inquiryType = normalizeString(body.inquiryType);
     const message = normalizeString(body.message);
     const honeypot = normalizeString(body.company);
+    const turnstileToken = normalizeString(body.turnstileToken);
     const lang = normalizeString(body.lang) === 'pt' ? 'pt' : 'en';
     msg = MESSAGES[lang];
 
@@ -97,8 +113,45 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ error: msg.length }, 400);
     }
 
-    const resendApiKey =
-      (import.meta as any).env?.RESEND_API_KEY || process.env?.RESEND_API_KEY;
+    if (!turnstileToken || turnstileToken.length > 2048) {
+      return json({ error: msg.captcha }, 400);
+    }
+
+    const turnstileSecret = env("TURNSTILE_SECRET_KEY");
+    if (!turnstileSecret) {
+      console.error("TURNSTILE_SECRET_KEY is not set");
+      return json({ error: msg.config }, 503);
+    }
+
+    const expectedHostnames = (env("TURNSTILE_HOSTNAMES") || "")
+      .split(",")
+      .map((hostname) => hostname.trim().toLowerCase())
+      .filter(Boolean);
+
+    const verificationResponse = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret: turnstileSecret, response: turnstileToken }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const verification = await verificationResponse.json() as TurnstileResponse;
+
+    if (
+      !verificationResponse.ok ||
+      verification.success !== true ||
+      verification.action !== TURNSTILE_ACTION
+    ) {
+      return json({ error: msg.captcha }, 400);
+    }
+
+    if (
+      expectedHostnames.length > 0 &&
+      !expectedHostnames.includes((verification.hostname || "").toLowerCase())
+    ) {
+      return json({ error: msg.captcha }, 400);
+    }
+
+    const resendApiKey = env("RESEND_API_KEY");
 
     if (!resendApiKey) {
       console.error("RESEND_API_KEY is not set");

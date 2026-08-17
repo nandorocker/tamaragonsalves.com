@@ -10,4 +10,15 @@ describe("contact form spam protection", () => {
     expect(source).toContain("payload[key] =");
     expect(source).not.toContain("key !== 'company'");
   });
+
+  test("renders a Cloudflare Turnstile widget and sends its token", async () => {
+    const source = await Bun.file(componentPath).text();
+
+    expect(source).toContain("PUBLIC_TURNSTILE_SITE_KEY");
+    expect(source).toContain("challenges.cloudflare.com/turnstile/v0/api.js?render=explicit");
+    expect(source).toContain("turnstileContainer.clientWidth < 304 ? 'compact' : 'normal'");
+    expect(source).toContain("turnstile.getResponse(turnstileWidgetId)");
+    expect(source).toContain("payload.turnstileToken = token");
+    expect(source.match(/turnstile\.reset\(turnstileWidgetId\)/g)?.length).toBeGreaterThanOrEqual(2);
+  });
 });
