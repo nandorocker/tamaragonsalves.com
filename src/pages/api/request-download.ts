@@ -66,7 +66,30 @@ async function sendEmail(resend: Resend, input: { to: string; subject: string; h
   if (result.error) throw result.error;
 }
 
+const MESSAGES = {
+  pt: {
+    emailRequired: "O email é obrigatório.",
+    emailInvalid: "Insira um endereço de email válido.",
+    privacyRequired: "Você deve aceitar a política de privacidade e os termos.",
+    articleRequired: "O ID do artigo é obrigatório.",
+    articleNotFound: "Artigo não encontrado ou arquivo não disponível.",
+    config: "O serviço de download não está configurado.",
+    generic: "Algo deu errado. Tente novamente.",
+  },
+  en: {
+    emailRequired: "Email is required.",
+    emailInvalid: "Please enter a valid email address.",
+    privacyRequired: "You must accept the privacy policy and terms.",
+    articleRequired: "Article ID is required.",
+    articleNotFound: "Article not found or no file available.",
+    config: "Download service is not configured.",
+    generic: "Something went wrong. Please try again.",
+  },
+};
+
 export const POST: APIRoute = async ({ request }) => {
+  let msg: (typeof MESSAGES)[keyof typeof MESSAGES] = MESSAGES.en;
+
   try {
     const body = await request.json();
     const email = typeof body.email === "string" ? normalizeEmail(body.email) : "";
@@ -75,28 +98,7 @@ export const POST: APIRoute = async ({ request }) => {
     const acceptsUpdates = Boolean(body.acceptUpdates);
     const preferredLang = normalizeLang(body.lang);
 
-    const messages = {
-      pt: {
-        emailRequired: "O email é obrigatório.",
-        emailInvalid: "Insira um endereço de email válido.",
-        privacyRequired: "Você deve aceitar a política de privacidade e os termos.",
-        articleRequired: "O ID do artigo é obrigatório.",
-        articleNotFound: "Artigo não encontrado ou arquivo não disponível.",
-        config: "O serviço de download não está configurado.",
-        generic: "Algo deu errado. Tente novamente.",
-      },
-      en: {
-        emailRequired: "Email is required.",
-        emailInvalid: "Please enter a valid email address.",
-        privacyRequired: "You must accept the privacy policy and terms.",
-        articleRequired: "Article ID is required.",
-        articleNotFound: "Article not found or no file available.",
-        config: "Download service is not configured.",
-        generic: "Something went wrong. Please try again.",
-      },
-    };
-
-    const msg = messages[preferredLang];
+    msg = MESSAGES[preferredLang];
 
     if (!email) return json({ error: msg.emailRequired }, 400);
 
@@ -183,6 +185,6 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ success: true, confirmationRequired: true });
   } catch (err) {
     console.error("Request error:", err);
-    return json({ error: messages[normalizeLang(body.lang) || 'en'].generic }, 500);
+    return json({ error: msg.generic }, 500);
   }
 };
