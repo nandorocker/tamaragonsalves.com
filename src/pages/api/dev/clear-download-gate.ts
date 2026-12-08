@@ -5,7 +5,7 @@ export const prerender = false;
 const cookieName = "tg_download_gate";
 
 function isDev(): boolean {
-  const env = (import.meta as any).env;
+  const env = import.meta.env; // written plainly so Vitest can stub it
   if (env?.DEV === true) return true;
   if (process.env?.NODE_ENV === "development") return true;
   return false;

@@ -1,7 +1,7 @@
-import { afterAll, describe, expect, test, mock, beforeEach } from "bun:test";
+import { afterAll, describe, expect, test, vi, beforeEach } from "vitest";
 
-const sendMock = mock(() => Promise.resolve({ data: { id: "msg_1" }, error: null }));
-const fetchMock = mock(() => Promise.resolve(new Response(JSON.stringify({
+const sendMock = vi.fn(() => Promise.resolve({ data: { id: "msg_1" }, error: null }));
+const fetchMock = vi.fn(() => Promise.resolve(new Response(JSON.stringify({
   success: true,
   action: "contact_form",
   hostname: "tamaragonsalves.com",
@@ -10,7 +10,7 @@ const fetchMock = mock(() => Promise.resolve(new Response(JSON.stringify({
   headers: { "Content-Type": "application/json" },
 })));
 
-mock.module("resend", () => ({
+vi.doMock("resend", () => ({
   Resend: class MockResend {
     emails = { send: sendMock };
   },

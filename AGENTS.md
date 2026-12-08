@@ -3,16 +3,17 @@
 ## Commands
 
 ```bash
-bun install          # Install dependencies (NOT npm/pnpm)
-bun run dev         # Start dev server
-bun run build       # Build for production
-bun run preview     # Preview production build
-bun run astro ...   # Run Astro CLI commands
+pnpm install        # Install dependencies (NOT npm/bun)
+pnpm dev            # Start dev server
+pnpm test           # Run tests (Vitest)
+pnpm build          # Build for production
+pnpm preview        # Preview production build
+pnpm astro ...      # Run Astro CLI commands
 ```
 
 ## Important Conventions
 
-- **Package manager**: Use `bun`, never `npm` or `pnpm`
+- **Package manager**: Use `pnpm`, never `npm` or `bun`
 - **Testing**: Build first, avoid running dev server during testing
 
 ## Astro i18n and Vercel Routing
@@ -53,8 +54,8 @@ import HomePage from './[lang]/index.astro';
 When changing routing, verify with:
 
 ```bash
-bun test
-bun run build
+pnpm test
+pnpm build
 ```
 
 Then confirm Vercel output contains:
@@ -81,7 +82,7 @@ Expected: no matches.
 
 ## Architecture
 
-- **Framework**: Astro 6 with Tailwind CSS
+- **Framework**: Astro 5 with Tailwind CSS
 - **i18n**: English (`src/i18n/en/`) and Portuguese (`src/i18n/pt/`) with locale routing
 - **Data**: Static JSON files in `src/data/` and `src/i18n/[lang]/`
 - **Deployment**: Vercel adapter (see `astro.config.mjs`)
@@ -122,7 +123,7 @@ publications/<article.file>
 The upload script reads every article with a string `file` value and uploads the matching local PDF:
 
 ```bash
-BLOB_READ_WRITE_TOKEN=... bun run scripts/upload-pdfs-to-blob.ts
+BLOB_READ_WRITE_TOKEN=... node scripts/upload-pdfs-to-blob.ts
 ```
 
 Use the token from the Vercel project `tamaragonsalves` env var `BLOB_READ_WRITE_TOKEN`. If you need a local copy of the token, run:
@@ -143,7 +144,7 @@ Delete `.env.vercel` after use. Do not commit it.
 
 ```bash
 set -a; source .env.vercel; set +a
-bun run scripts/upload-pdfs-to-blob.ts
+node scripts/upload-pdfs-to-blob.ts
 ```
 
 5. Verify the Blob object returns a real PDF:
@@ -157,8 +158,8 @@ Expected: `content-type: application/pdf` and a real `content-length`, not `133`
 6. Run verification:
 
 ```bash
-bun test
-bun run build
+pnpm test
+pnpm build
 ```
 
 7. Commit the metadata changes and the local PDF source copy if it changed. Git LFS tracks `public/files/publications/*.pdf`; that is acceptable because production downloads come from Blob.
@@ -168,7 +169,7 @@ bun run build
 1. Replace the local file in `public/files/publications/` with the same filename when the article should keep the same URL and filename.
 2. Run the upload script. It uses `allowOverwrite: true`, so it replaces the Blob object at the same path.
 3. If the filename changes, update `src/data/articles.json`, upload the new file, then delete the old Blob path.
-4. Run `bun test` and `bun run build`.
+4. Run `pnpm test` and `pnpm build`.
 
 ### Remove a PDF
 
@@ -182,7 +183,7 @@ vercel blob del "publications/<filename>.pdf" --rw-token "$BLOB_READ_WRITE_TOKEN
 ```
 
 4. Remove the local PDF from `public/files/publications/` if no article uses it.
-5. Run `bun test` and `bun run build`.
+5. Run `pnpm test` and `pnpm build`.
 
 ### Troubleshooting
 

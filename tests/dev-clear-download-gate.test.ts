@@ -1,14 +1,16 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 
 const originalNodeEnv = process.env.NODE_ENV;
 const originalDevFlag = (process.env as any).ASTRO_DEV;
 
 beforeAll(() => {
   process.env.NODE_ENV = "test";
+  vi.stubEnv("DEV", false); // Vitest turns DEV on by default
   delete (process.env as any).ASTRO_DEV;
 });
 
 afterAll(() => {
+  vi.unstubAllEnvs();
   process.env.NODE_ENV = originalNodeEnv;
   if (originalDevFlag === undefined) {
     delete (process.env as any).ASTRO_DEV;

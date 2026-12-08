@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 
 test("Astro i18n has a real root index without redirect markup", () => {

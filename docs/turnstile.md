@@ -16,8 +16,8 @@ Cloudflare publishes test keys for local integration testing:
 Add the pass keys to `.env`, then run:
 
 ```bash
-bun run build
-bun run dev
+pnpm build
+pnpm dev
 ```
 
 Open `http://localhost:4321/en/contact`, complete the widget, and submit the form.

@@ -1,9 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const articleCard = readFileSync(resolve(import.meta.dir, "../src/components/ArticleCard.astro"), "utf8");
-const downloadModal = readFileSync(resolve(import.meta.dir, "../src/components/DownloadModal.astro"), "utf8");
+const articleCard = readFileSync(resolve(import.meta.dirname, "../src/components/ArticleCard.astro"), "utf8");
+const downloadModal = readFileSync(resolve(import.meta.dirname, "../src/components/DownloadModal.astro"), "utf8");
 
 describe("download client guards", () => {
   test("article card delegates authenticated downloads to the feedback modal", () => {

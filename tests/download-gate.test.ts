@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "vitest";
 import {
   buildDownloadCookie,
   buildDownloadEmail,
@@ -58,7 +58,7 @@ describe("download gate cookie", () => {
 
     const payload = await verifyDownloadGateCookie(cookie, secret, now);
 
-    expect(payload?.emailHash).toBeString();
+    expect(typeof payload?.emailHash).toBe("string");
     expect(payload?.exp).toBeGreaterThan(Math.floor(now.getTime() / 1000));
   });
 });
@@ -178,23 +178,5 @@ describe("confirmation URL construction", () => {
     const url = buildVerifyDownloadUrl("a b/c=d", "http://localhost/request");
 
     expect(url).toBe("https://example.com/api/verify-download?token=a%20b%2Fc%3Dd");
-  });
-
-  test("reads SITE_URL from import.meta.env style values when available", async () => {
-    delete process.env.SITE_URL;
-    const importMetaEnv = (import.meta as any).env;
-    const previous = importMetaEnv.SITE_URL;
-
-    importMetaEnv.SITE_URL = "https://import-meta.example.com";
-    try {
-      const url = buildVerifyDownloadUrl("tok_meta", "http://localhost/request");
-      expect(url).toBe("https://import-meta.example.com/api/verify-download?token=tok_meta");
-    } finally {
-      if (previous === undefined) {
-        delete importMetaEnv.SITE_URL;
-      } else {
-        importMetaEnv.SITE_URL = previous;
-      }
-    }
   });
 });

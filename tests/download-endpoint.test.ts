@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { GET } from "../src/pages/api/download";
 import { buildDownloadCookie } from "../src/lib/download-gate";
 import { readFileSync } from "node:fs";

@@ -2,7 +2,7 @@
  * One-time upload script: uploads publication PDFs from public/files/publications/ to Vercel Blob.
  *
  * Usage:
- *   BLOB_READ_WRITE_TOKEN=... bun run scripts/upload-pdfs-to-blob.ts
+ *   BLOB_READ_WRITE_TOKEN=... node scripts/upload-pdfs-to-blob.ts
  *
  * Requires BLOB_READ_WRITE_TOKEN from Vercel Blob storage settings.
  */
@@ -10,9 +10,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { put } from "@vercel/blob";
-import articlesData from "../src/data/articles.json";
+import articlesData from "../src/data/articles.json" with { type: "json" };
 
-const PDF_DIR = resolve(import.meta.dir, "../public/files/publications");
+const PDF_DIR = resolve(import.meta.dirname, "../public/files/publications");
 const PREFIX = "publications";
 
 async function main() {

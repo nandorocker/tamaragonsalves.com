@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, mock, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, vi, test } from "vitest";
 import { signDownloadToken, tokenStorageHash } from "../src/lib/download-gate";
 
 const originalSecret = process.env.DOWNLOAD_COOKIE_SECRET;
@@ -17,7 +17,7 @@ const storedToken = {
   used_at: null as string | null,
 };
 
-mock.module("../src/lib/download-db", () => ({
+vi.doMock("../src/lib/download-db", () => ({
   ensureDownloadSchema: async () => {},
   findSubscriberById: async (id: string) => id === "subscriber-1"
     ? {
@@ -50,7 +50,6 @@ beforeAll(() => {
 afterAll(() => {
   if (originalSecret === undefined) delete process.env.DOWNLOAD_COOKIE_SECRET;
   else process.env.DOWNLOAD_COOKIE_SECRET = originalSecret;
-  mock.restore();
 });
 
 async function makeRequest() {

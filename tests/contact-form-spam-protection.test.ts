@@ -1,10 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { describe, expect, test } from "vitest";
 
 const componentPath = new URL("../src/components/ContactForm.astro", import.meta.url);
 
 describe("contact form spam protection", () => {
   test("submits the honeypot field to the API", async () => {
-    const source = await Bun.file(componentPath).text();
+    const source = readFileSync(componentPath, "utf8");
 
     expect(source).toContain('name="company"');
     expect(source).toContain("payload[key] =");
@@ -12,7 +13,7 @@ describe("contact form spam protection", () => {
   });
 
   test("renders a Cloudflare Turnstile widget and sends its token", async () => {
-    const source = await Bun.file(componentPath).text();
+    const source = readFileSync(componentPath, "utf8");
 
     expect(source).toContain("PUBLIC_TURNSTILE_SITE_KEY");
     expect(source).toContain("challenges.cloudflare.com/turnstile/v0/api.js?render=explicit");
