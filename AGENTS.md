@@ -16,6 +16,16 @@ pnpm astro ...      # Run Astro CLI commands
 - **Package manager**: Use `pnpm`, never `npm` or `bun`
 - **Testing**: Build first, avoid running dev server during testing
 
+## Issue Tracker
+
+Site requests live in the Google Sheet "Site Tamara Issue Tracker"; its URL is `ISSUE_TRACKER_URL` in `.env`. Keep the URL out of committed files (this repo is public). `Quem` is who acts next: `Fê` (the developer) or `Taquara` (Tamara, `info@tamaragonsalves.com`).
+
+- Read the comments as well as the cells; new requests often arrive only as comments.
+- Update `Status` and `Quem` when work changes state, without waiting to be asked. Built but not live: `Doing` / `Fê`. Live and awaiting Tamara's check: `Review` / `Taquara`.
+- Ask Tamara questions as a comment on the item's `Ticket` cell, assigned to them (Sheets `insertComment` with `assigneeEmailAddress`), in casual Brazilian Portuguese.
+- Others edit the sheet live: re-read before writing and change only the cells you need.
+- Video titles are at most 160 characters and descriptions 240, in each language.
+
 ## Astro i18n and Vercel Routing
 
 This site intentionally uses prefixed locale routes for both languages:
