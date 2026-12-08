@@ -1,5 +1,53 @@
 [
   {
+    "id": "15",
+    "videoUrl": "https://www.youtube.com/watch?v=dd3C78B9av0",
+    "thumbnailUrl": "videos/2026_alienation_hague_institutional.jpg",
+    "date": "2026-11-24",
+    "category": "advocacy",
+    "language": "PT"
+  },
+  {
+    "id": "20",
+    "videoUrl": "https://www.youtube.com/watch?v=S_L-Rh_8bm4",
+    "thumbnailUrl": "videos/2026_brasilidade_delas_ep13.jpg",
+    "date": "2026-11-13",
+    "category": "advocacy",
+    "language": "PT"
+  },
+  {
+    "id": "16",
+    "videoUrl": "https://www.youtube.com/watch?v=_sWf5X4LpeY",
+    "thumbnailUrl": "videos/2026_gender_protocol_social_security.jpg",
+    "date": "2026-10-27",
+    "category": "advocacy",
+    "language": "PT"
+  },
+  {
+    "id": "17",
+    "videoUrl": "https://www.youtube.com/watch?v=rQBMIwzjpu0",
+    "thumbnailUrl": "videos/2026_defense_of_mothers.jpg",
+    "date": "2026-09-28",
+    "category": "advocacy",
+    "language": "PT"
+  },
+  {
+    "id": "18",
+    "videoUrl": "https://www.youtube.com/watch?v=2832YFmclik",
+    "thumbnailUrl": "videos/2026_childrens_rights_hague.jpg",
+    "date": "2026-08-28",
+    "category": "advocacy",
+    "language": "PT"
+  },
+  {
+    "id": "19",
+    "videoUrl": "https://www.youtube.com/watch?v=j1lLrcm4HO4",
+    "thumbnailUrl": "videos/2026_gender_perspective_justice.jpg",
+    "date": "2026-08-03",
+    "category": "advocacy",
+    "language": "PT"
+  },
+  {
     "id": "14",
     "videoUrl": "https://www.youtube.com/watch?v=-MQLv9uGJvI",
     "thumbnailUrl": "videos/2026_hague_human_rights.jpg",
