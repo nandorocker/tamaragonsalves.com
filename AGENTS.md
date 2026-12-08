@@ -101,6 +101,7 @@ This site uses a custom scroll-based entrance animation system (see `ANIMATION_G
 - **Colors**: `soap`, `mustard`, `bubblegum`, `flamingo` (with shades)
 - **Fonts**: `sans` (Alegreya Sans), `display` (Sansita)
 - **Custom sizes**: `10vh`-`100vh` for height/minHeight/maxHeight, `1/12`-`11/12` fractions
+- **Layout classes**: prefer `contain-{wide,medium,narrow}` and `section-margins-{wide,medium,narrow}` from `src/styles/global.css` over raw Tailwind containers
 
 ## Key Files
 
