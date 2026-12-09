@@ -16,6 +16,15 @@ pnpm astro ...      # Run Astro CLI commands
 - **Package manager**: Use `pnpm`, never `npm` or `bun`
 - **Testing**: Build first, avoid running dev server during testing
 
+## Gotchas
+
+- **Images**: `pnpm build` deletes every PNG/JPG from the built `_astro` folders. Render images from `src/assets/images/` with `<Image>` or `getImage()`; a URL to an original file 404s in production.
+- **Video thumbnails**: must be 4:3 and at least 800×600, or the build fails.
+- **Translations**: a new JSON file under `src/i18n/` does nothing until it is imported in `src/utils/i18n.ts`. `home` is the only page namespace, so copy for other pages also lives in `home.json` or `global.json`. A missing key renders as `[key]` without failing the build.
+- **Client scripts**: the site uses Astro's `<ClientRouter />`, so DOM setup must run again on `astro:page-load`.
+- **Tests**: many assert on the source text of `.astro`, CSS, and config files, so a markup or class change can fail them. Run one file with `pnpm test tests/routing.test.ts`. `src/lib/download-db.ts` throws on import without `POSTGRES_URL`, so mock it.
+- **Type check**: `pnpm astro check` has existing errors, so it is not a pass/fail gate.
+
 ## Issue Tracker
 
 Site requests live in the Google Sheet "Site Tamara Issue Tracker"; its URL is `ISSUE_TRACKER_URL` in `.env`. Keep the URL out of committed files (this repo is public). `Quem` is who acts next: `Fê` (the developer) or `Taquara` (Tamara, `info@tamaragonsalves.com`).
@@ -204,7 +213,6 @@ vercel blob del "publications/<filename>.pdf" --rw-token "$BLOB_READ_WRITE_TOKEN
 
 ## Missing Setup
 
-- Minimal routing regression coverage exists in `tests/routing.test.ts`; no broader test suite exists yet
 - `.env.example` contains API keys for a task-master config (not used by this site)
 
 ## Decorative Photo Pattern
