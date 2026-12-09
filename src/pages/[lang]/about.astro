@@ -27,7 +27,7 @@ const tamaraPaete = imageMap['tamara_paete.jpg'];
 if (!tamaraPaete) throw new Error('Missing image: tamara_paete.jpg');
 ---
 
-<BaseLayout title={t('aboutMeHeading')} pageTheme="yellow">
+<BaseLayout title={t('aboutMeHeading')} description={t('metaDescriptionAbout')} pageTheme="yellow">
 	<section id="about" class="pt-8 lg:pt-16 pb-8 lg:pb-12 mt-10 sm:mt-20">
 		<div class="contain-medium section-margins-medium">
 			<h1 data-animate>{t('aboutMeHeading')}</h1>
@@ -65,7 +65,7 @@ if (!tamaraPaete) throw new Error('Missing image: tamara_paete.jpg');
 	    <div class="contain-medium section-margins-medium" data-stagger>
 			<div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
 				<div class="lg:col-span-2">
-					<h1 class="max-lg:text-size-h2 max-lg:mb-0 dark:text-pink-300" data-animate>{t('aboutAdvocacyHeading')}</h1>
+					<h2 class="text-size-h1 max-lg:text-size-h2 max-lg:mb-0 dark:text-pink-300" data-animate>{t('aboutAdvocacyHeading')}</h2>
 				</div>
 				<div class="lg:col-span-3">
 					<p class="dark:text-gray-300" data-animate>{t('aboutAdvocacyPara1')}</p>
@@ -80,7 +80,7 @@ if (!tamaraPaete) throw new Error('Missing image: tamara_paete.jpg');
 	    <div class="contain-medium section-margins-medium" data-stagger>
 			<div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
 				<div class="lg:col-span-2">
-					<h1 class="max-lg:text-size-h2 max-lg:mb-0 dark:text-pink-300" data-animate>{t('aboutAwardsHeading')}</h1>
+					<h2 class="text-size-h1 max-lg:text-size-h2 max-lg:mb-0 dark:text-pink-300" data-animate>{t('aboutAwardsHeading')}</h2>
 				</div>
 				<div class="lg:col-span-3">
 					<h2 class="text-size-h3 dark:text-pink-300" data-animate>{t('aboutAwardsTitle')}</h2>

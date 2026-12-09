@@ -18,7 +18,7 @@ const t = (key: string) => getTranslationSync(allTranslations, key);
 const sortedVideos = [...videosData].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 ---
 
-<BaseLayout title={t('speakingHeading')} pageTheme="white">
+<BaseLayout title={t('speakingHeading')} description={t('metaDescriptionSpeaking')} pageTheme="white">
 	<section id="speaking" class="contain-margins-y bg-white dark:bg-gray-800 mt-10 sm:mt-20">
 		<div class="contain-medium section-margins-medium">
 			<h1 data-animate>{t('speakingHeading')}</h1>

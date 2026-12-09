@@ -36,7 +36,7 @@ const homePhoto = imageMap['home_photo.png'];
 if (!homePhoto) throw new Error('Missing image: home_photo.png');
 ---
 
-<BaseLayout title={t('pageTitle')} pageTheme="yellow" isHomePage={true}>
+<BaseLayout title={t('metaTitleHome')} description={t('metaDescriptionHome')} pageTheme="yellow" isHomePage={true}>
 	<!-- Hero Section -->
 	<section id="home"
 	    class="hero bg-gradient-yellow relative z-0 flex items-center w-full md:h-80vh min-h-[45rem] sm:min-h-[50rem] pt-32 md:pt-24 2xl:pt-48 pb-20 md:pb-0 overflow-hidden hero-clip-below-nav">
@@ -67,9 +67,9 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 
 			<!-- Right Column: Content (3/4 Width) -->
 	        <div class="w-full md:w-3/4 text-left max-md:text-center md:pb-4" data-stagger>
-	            <h5 class="text-indigo-900 dark:text-indigo-300" data-animate>
+	            <p class="hero-eyebrow text-indigo-900 dark:text-indigo-300" data-animate>
 					{getTranslationSync(allTranslations, 'heroSection.subtitle')}
-				</h5>
+				</p>
 	            <h1 class="text-indigo-900 dark:text-indigo-300" data-animate 
 					set:html={getTranslationSync(allTranslations, 'heroSection.name').split(' ').map((w: string) => `<span class="inline md:block">${w}</span>`).join(' ')}>
 				</h1>
@@ -84,7 +84,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 	<!-- Publications Preview Section -->
 	<section id="publications-preview" class="contain-margins-y bg-soap-50 dark:bg-gray-700">
 		<div class="contain-wide section-margins-medium">
-			<h1 class="mb-8" data-animate>{t('publicationsHeading')}</h1>
+			<h2 class="text-size-h1 mb-8" data-animate>{t('publicationsHeading')}</h2>
 			
 			<div class="sm:max-w-[560px] md:max-w-screen-sm lg:max-w-screen-lg mx-auto">
 				<p class="mb-6 dark:text-gray-300" data-animate set:html={t('publicationsDescription')}>
@@ -144,7 +144,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 	<!-- Speaking Preview Section -->
 	<section id="speaking-preview" class="contain-margins-y bg-white dark:bg-gray-800">
 		<div class="contain-medium section-margins-medium">
-			<h1 class="mb-6 dark:text-pink-300" data-animate><a href={`${langPrefix}/speaking`} class="hover:text-sky-700 dark:hover:text-sky-300 transition-colors">{t('speakingHeading')}</a></h1>
+			<h2 class="text-size-h1 mb-6 dark:text-pink-300" data-animate><a href={`${langPrefix}/speaking`} class="hover:text-sky-700 dark:hover:text-sky-300 transition-colors">{t('speakingHeading')}</a></h2>
 			
 			<div class="sm:max-w-[560px] md:max-w-screen-sm lg:max-w-screen-lg mx-auto">
 				<p class="mb-8 dark:text-gray-300" data-animate>
@@ -176,7 +176,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 	<!-- Services Section -->
 	<section id="what-i-offer" class="contain-margins-y bg-violet-50 dark:bg-gray-700">
 		<div class="contain-medium section-margins-medium">
-			<h1 class="mb-8 dark:text-pink-300" data-animate>{t('servicesHeading')}</h1>
+			<h2 class="text-size-h1 mb-8 dark:text-pink-300" data-animate>{t('servicesHeading')}</h2>
 			
 			<div class="sm:max-w-[560px] md:max-w-screen-sm lg:max-w-screen-lg mx-auto">
 				<p class="mb-8 dark:text-gray-300" data-animate>
@@ -216,7 +216,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 	<!-- Contact Section -->
 	<section id="contact-me" class="contain-margins-y bg-white dark:bg-gray-800">
 		<div class="contain-medium section-margins-medium">
-			<h1 class="dark:text-pink-300" data-animate>{t('contactHeading')}</h1>
+			<h2 class="text-size-h1 dark:text-pink-300" data-animate>{t('contactHeading')}</h2>
 			<div class="sm:max-w-[560px] md:max-w-screen-sm lg:max-w-screen-md mx-auto mb-12">
 			<p class="dark:text-gray-300 mb-8" data-animate>{t('contactDescription')}</p>
 

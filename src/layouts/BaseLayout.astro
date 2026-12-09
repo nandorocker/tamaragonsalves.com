@@ -14,12 +14,46 @@ export interface Props {
   isHomePage?: boolean;
 }
 
-const { title, description = site.description, pageTheme = 'white', isHomePage = false } = Astro.props;
+const { title, description, pageTheme = 'white', isHomePage = false } = Astro.props;
 const lang = getLangFromUrl(Astro.url) as Language;
 
 // Load translations for global strings
 const translations = await loadTranslations(lang);
 const siteTitle = getTranslationSync(translations, 'siteTitle');
+
+// Search metadata: per-language description, page title without the name twice,
+// canonical URL and hreflang alternates between /en/... and /pt/...
+const metaDescription = description ?? getTranslationSync(translations, 'metaDescriptionDefault');
+const fullTitle = title.includes(siteTitle) ? title : `${title} | ${siteTitle}`;
+const pathWithoutLang = Astro.url.pathname.replace(/^\/(en|pt)(?=\/|$)/, '').replace(/\/+$/, '');
+const localizedUrl = (code: string) => `${site.url}/${code}${pathWithoutLang || '/'}`;
+const canonicalUrl = localizedUrl(lang);
+const ogLocale = lang === 'pt' ? 'pt_BR' : 'en_US';
+const showPersonData = isHomePage || pathWithoutLang === '/about';
+const personData = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Tamara Amoroso Gonsalves',
+  alternateName: ['Tamara Gonsalves', 'Tamara Amoroso Gonçalves'],
+  url: site.url,
+  image: site.url + site.ogImage,
+  jobTitle: getTranslationSync(translations, 'metaJobTitle'),
+  description: getTranslationSync(translations, 'metaDescriptionDefault'),
+  knowsLanguage: ['pt', 'en', 'es', 'fr'],
+  knowsAbout: [
+    "Women's human rights",
+    'Gender-based violence',
+    'Hague Convention 1980',
+    'Parental alienation',
+    'Coercive control',
+    'International human rights law'
+  ],
+  sameAs: [
+    'https://www.linkedin.com/in/tamara-amoroso-gonsalves-941527229/',
+    'https://www.instagram.com/tamaramoroso',
+    'https://orcid.org/0000-0002-2500-8477'
+  ]
+};
 
 // Map page themes to body background colors
 const bodyBgColors = {
@@ -39,14 +73,23 @@ const bodyBgClass = bodyBgColors[pageTheme];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <ClientRouter />
     
-    <!-- Open Graph tags for social media sharing -->
-    <meta property="og:title" content={title}>
-    <meta property="og:description" content={description}>
-    <meta property="og:image" content={site.url + site.ogImage}>
-    <meta property="og:url" content={site.url}>
-    <meta property="og:type" content="website">
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription}>
+    <link rel="canonical" href={canonicalUrl}>
+    <link rel="alternate" hreflang="en" href={localizedUrl('en')}>
+    <link rel="alternate" hreflang="pt" href={localizedUrl('pt')}>
+    <link rel="alternate" hreflang="x-default" href={localizedUrl('en')}>
 
-    <title>{title} | {siteTitle}</title>
+    <!-- Open Graph tags for social media sharing -->
+    <meta property="og:title" content={fullTitle}>
+    <meta property="og:description" content={metaDescription}>
+    <meta property="og:image" content={site.url + site.ogImage}>
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content={siteTitle}>
+    <meta property="og:locale" content={ogLocale}>
+
+    {showPersonData && <script type="application/ld+json" set:html={JSON.stringify(personData)} />}
     <link rel="icon" href="/favicon.ico" sizes="32x32">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
