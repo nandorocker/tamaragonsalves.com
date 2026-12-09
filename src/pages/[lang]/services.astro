@@ -15,7 +15,7 @@ const allTranslations = await loadAllTranslations(currentLang, 'home');
 const t = (key: string) => getTranslationSync(allTranslations, key);
 ---
 
-<BaseLayout title={t('servicesHeading')} pageTheme="violet">
+<BaseLayout title={t('metaTitleServices')} description={t('metaDescriptionServices')} pageTheme="violet">
 	<section id="services" class="services contain-margins-y bg-violet-50 dark:bg-gray-700 mt-10 sm:mt-20">
 		<div class="contain-medium section-margins-medium">
 			<h1 class="dark:text-pink-300" data-animate set:html={t('servicesHeading').replace(' ', ' <br class="sm:hidden"> ')}></h1>

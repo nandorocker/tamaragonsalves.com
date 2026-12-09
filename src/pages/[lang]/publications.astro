@@ -35,7 +35,7 @@ const t = (key: string) => getTranslationSync(allTranslations, key);
 const downloadArticleIds = articlesData.filter(article => article.file).map(article => article.id);
 ---
 
-<BaseLayout title={t('publicationsHeading')} pageTheme="soap">
+<BaseLayout title={t('publicationsHeading')} description={t('metaDescriptionPublications')} pageTheme="soap">
 	<section id="publications" class="contain-margins-y bg-soap-50 dark:bg-gray-700 mt-10 sm:mt-20">
 	    <div class="contain-wide section-margins-medium">
 	        <h1 data-animate>{t('publicationsHeading')}</h1>
