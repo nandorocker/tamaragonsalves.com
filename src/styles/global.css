@@ -547,6 +547,19 @@
     }
   }
 
+  /* Exactly four videos: skip the 3-column step so none is left alone */
+  @media (min-width: 768px) {
+    .video-grid.video-grid--featured {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .video-grid.video-grid--featured {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
   /* Articles grid */
   .article-grid {
     @apply grid gap-6 mb-8 items-stretch;

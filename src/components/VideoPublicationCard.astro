@@ -12,6 +12,7 @@ export interface Props {
   lang: Language;
   category?: string;
   language?: string;
+  sizes?: string;
 }
 
 const { 
@@ -21,7 +22,8 @@ const {
   date,
   lang,
   category = '',
-  language = ''
+  language = '',
+  sizes = '(min-width: 768px) 320px, 100vw'
 } = Astro.props;
 
 // Load all translations (global + home page) for the current language
@@ -58,7 +60,7 @@ if (img && (img.width * 3 !== img.height * 4 || img.width < 800 || img.height < 
             alt={videoThumbnailAltText}
             inferSize
             widths={[240, 480, 720]}
-            sizes="(min-width: 768px) 320px, 100vw"
+            sizes={sizes}
             format="webp"
             quality={90}
             loading="lazy"

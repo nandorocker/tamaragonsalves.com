@@ -157,7 +157,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 						{t('seeAllTalks')}
 					</a>
 				</div>
-				<div class="video-grid mt-8" data-animate>
+				<div class="video-grid video-grid--featured mt-8" data-animate>
 					{sortedVideos.slice(0, 4).map(video => (
 						<VideoPublicationCard 
 							id={video.id}
@@ -165,6 +165,7 @@ if (!homePhoto) throw new Error('Missing image: home_photo.png');
 							thumbnailUrl={video.thumbnailUrl}
 							date={video.date}
 							lang={currentLang}
+							sizes="(min-width: 1280px) 240px, (min-width: 1024px) 440px, (min-width: 640px) 304px, 100vw"
 						/>
 					))}
 				</div>
